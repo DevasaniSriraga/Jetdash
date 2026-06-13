@@ -781,8 +781,8 @@ $("btnCreate").addEventListener("click", ()=>{
 });
 $("nameInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("btnCreate").click(); });
 
-$("btnPlay").addEventListener("click", startRun);
-$("btnRetry").addEventListener("click", startRun);
+$("btnPlay").addEventListener("click", e => { e.currentTarget.blur(); startRun(); });
+$("btnRetry").addEventListener("click", e => { e.currentTarget.blur(); startRun(); });
 $("btnProfiles").addEventListener("click", ()=>{ refreshProfiles(); showScreen("scr-profiles"); });
 $("btnBackP").addEventListener("click", ()=>{ refreshMenu(); showScreen("scr-menu"); });
 $("btnHow").addEventListener("click", ()=> showScreen("scr-how"));
@@ -799,9 +799,11 @@ function pressOff(){ G.thrust = false; }
 addEventListener("keydown", e=>{
   if(e.repeat) return;
   if(e.code==="Space"){
-    if(G.mode==="play") { G.thrust = true; e.preventDefault(); }
-    else if(G.mode==="over"){ startRun(); }
-    else if(G.mode==="menu" && $("scr-menu").classList.contains("show")){ startRun(); }
+      e.preventDefault();                        // always swallow space so it can't click focused buttons
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if(G.mode==="play") { G.thrust = true; }
+      else if(G.mode==="over"){ startRun(); }
+      else if(G.mode==="menu" && $("scr-menu").classList.contains("show")){ startRun(); }
   }
   if((e.code==="KeyP"||e.code==="Escape")){
     if(G.mode==="play"){ G.mode="pause"; G.thrust=false; showScreen("scr-pause"); }
